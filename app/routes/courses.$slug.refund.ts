@@ -16,10 +16,8 @@ import {
 } from "~/db/schema";
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { parseFormData, parseParams } from "~/lib/validation";
-import { formatPrice } from "~/lib/utils";
-
-const REFUND_WINDOW_DAYS = 14;
-const MAX_WATCHED_HOURS = 2;
+import { raiseRefundRequest } from "~/lib/refunds.server";
+import { sendEmail } from "~/lib/mailer.server";
 
 const refundParamsSchema = z.object({
   slug: z.string().min(1),
@@ -223,9 +221,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     amount: purchase.amountPaid,
   });
 
-  console.log(
-    `[email] to=${email.to} subject=${email.subject}\n${email.body}`
-  );
+  await sendEmail(result.email);
 
   return redirect("/settings");
 }
