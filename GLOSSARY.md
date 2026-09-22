@@ -83,11 +83,19 @@ _Avoid_: Viewed, Progress
 A persistent message in a user's in-app inbox, which they can read or leave unread. Not an email, and not a toast (transient feedback after an action).
 _Avoid_: Alert, Message, Toast
 
+**Notification Feed**:
+The place inside Cadence where a person sees their Notifications.
+_Avoid_: Inbox, Activity feed
 
-**Admin**:
-A platform-wide staff user (the `admin` role). Decides **Refund Requests** and sees every course. Not the same as a **Team Admin**.
-_Avoid_: Administrator, Staff
+### Bookmarks and Notes
 
-**Team Admin**:
-The member of a team who bought its seats and manages them. Holds the admin role within that team only, with no platform-wide powers.
-_Avoid_: Team owner, Admin (alone, which means the platform **Admin**)
+**Bookmark**:
+A Student's flag on a Lesson, so they can find it again. One per Student per
+Lesson, and the Student is the only one who sees it.
+_Avoid_: Favourite, star, saved item
+
+**Note**:
+A Student's own writing about a Lesson, private to the Student who wrote it.
+One per Student per Lesson. A Note is not a Comment — a Comment is addressed
+to other people, a Note is addressed to nobody.
+_Avoid_: Annotation, scratchpad, memo
