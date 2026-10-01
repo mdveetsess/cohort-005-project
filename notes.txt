@@ -101,7 +101,7 @@ https://res.cloudinary.com/total-typescript/image/upload/v1796656553/certificate
 18. Try to keep determanistic by turning automated review to automated checks
 you can use retro skill and tell it that you want to look at the coding standards file and prune it and create automated checked where you can
 
-19 pre commit hooks are good with agents and 
+19. pre commit hooks are good with agents and 
 if you limit the files that are staged to 5k tokens 
 it allows agents to read them easily and keep all context in mem
 
@@ -113,7 +113,10 @@ we should error and we should provide some guidance to the agent
 on how it should split up that file. You can use a cheap calculation 
 to determine the tokens, such as bytes divided by four.
 
-19 pre commit hooks time windwos
+20. pre commit hooks time windwos
 3 secs or so for everything as they add up each time you do these or ais do
 you can ask ais to look into this and optimise or swap out to faster runners or libs ect
 
+21. mutation testing
+slow but if you narrow to staged filesa
+and only changes in staged files it worth it
