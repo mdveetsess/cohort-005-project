@@ -57,13 +57,16 @@ function getLessonIdsForCourse(courseId: number): number[] {
   return rows.map((row) => row.id);
 }
 
-// A purchase can have at most one refund request, so any existing request —
-// pending, approved or declined — blocks a new one.
-function getRefundRequest(purchaseId: number) {
+function getOpenRefundRequest(purchaseId: number) {
   return db
     .select()
-    .from(refundRequests)
-    .where(eq(refundRequests.purchaseId, purchaseId))
+    .from(refunds)
+    .where(
+      and(
+        eq(refunds.purchaseId, purchaseId),
+        eq(refunds.status, RefundStatus.Open)
+      )
+    )
     .get();
 }
 
@@ -93,7 +96,7 @@ function buildRefundRequestEmail(input: {
 }) {
   return {
     to: input.learnerEmail,
-    subject: `Refund request received — ${input.courseTitle}`,
+    subject: `Refund requested — ${input.courseTitle}`,
     body: [
       `Hi ${input.learnerName},`,
       "",
@@ -137,8 +140,8 @@ export async function action({ params, request }: Route.ActionArgs) {
     throw data("You have not bought this course.", { status: 403 });
   }
 
-  if (getRefundRequest(purchase.id)) {
-    throw data("You have already made a refund request on this purchase.", {
+  if (getOpenRefundRequest(purchase.id)) {
+    throw data("You already have an open refund request on this purchase.", {
       status: 409,
     });
   }
@@ -196,9 +199,6 @@ export async function action({ params, request }: Route.ActionArgs) {
     });
   }
 
-  // A refund is always the amount the learner actually paid.
-  const refundableAmount = purchase.amountPaid;
-
   const formData = await request.formData();
   const parsed = parseFormData(formData, refundActionSchema);
 
@@ -210,7 +210,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     .insert(refundRequests)
     .values({
       purchaseId: purchase.id,
-      status: RefundRequestStatus.Pending,
+      status: RefundStatus.Open,
       reason: parsed.data.reason,
     })
     .returning()
@@ -220,7 +220,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     learnerName: learner.name,
     learnerEmail: learner.email,
     courseTitle: course.title,
-    amount: refundableAmount,
+    amount: purchase.amountPaid,
   });
 
   console.log(

@@ -31,8 +31,8 @@ export enum QuestionType {
   TrueFalse = "true_false",
 }
 
-export enum RefundRequestStatus {
-  Pending = "pending",
+export enum RefundStatus {
+  Open = "open",
   Approved = "approved",
   Declined = "declined",
 }
@@ -238,8 +238,8 @@ export const refundRequests = sqliteTable(
       .references(() => purchases.id),
     status: text("status")
       .notNull()
-      .$type<RefundRequestStatus>()
-      .default(RefundRequestStatus.Pending),
+      .$type<RefundStatus>()
+      .default(RefundStatus.Open),
     // The learner's own words, in the box on the course page.
     reason: text("reason").notNull(),
     // Null until someone approves — a declined request refunds nothing.

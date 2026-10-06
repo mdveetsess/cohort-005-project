@@ -48,7 +48,10 @@ import { data, isRouteErrorResponse } from "react-router";
 import { formatDuration, formatPrice } from "~/lib/utils";
 import { renderMarkdown } from "~/lib/markdown.server";
 import { resolveCountry } from "~/lib/country.server";
-import { calculatePppPrice, getCountryTierInfo } from "~/lib/ppp";
+import {
+  calculatePppPrice,
+  getCountryTierInfo,
+} from "~/lib/ppp";
 import { parseFormData } from "~/lib/validation";
 import { MAX_RATING, MIN_RATING } from "~/lib/ratings";
 import { StarRating, StarRatingInput } from "~/components/star-rating";
@@ -375,13 +378,16 @@ function getPurchaseForCourse(userId: number, courseId: number) {
     .get();
 }
 
-// Any refund request on the purchase — pending, approved or declined — means
-// the learner can't make another.
-function getRefundRequest(purchaseId: number) {
+function getOpenRefundRequest(purchaseId: number) {
   return db
-    .select({ id: refundRequests.id })
-    .from(refundRequests)
-    .where(eq(refundRequests.purchaseId, purchaseId))
+    .select({ id: refunds.id })
+    .from(refunds)
+    .where(
+      and(
+        eq(refunds.purchaseId, purchaseId),
+        eq(refunds.status, RefundStatus.Open)
+      )
+    )
     .get();
 }
 
@@ -433,14 +439,14 @@ function asDayString(when: Date) {
 }
 
 /**
- * What the learner is offered if they want their money back, or null if they
- * can't make a refund request on this purchase.
+ * What the learner is offered if they want their money back, or null if this
+ * purchase cannot be refunded.
  */
 function getRefundOffer(userId: number, course: { id: number }) {
   const purchase = getPurchaseForCourse(userId, course.id);
 
   if (!purchase) return null;
-  if (getRefundRequest(purchase.id)) return null;
+  if (getOpenRefundRequest(purchase.id)) return null;
 
   const purchasedDay = asDayString(new Date(purchase.createdAt));
   const windowEnd = new Date(purchase.createdAt);
@@ -475,7 +481,6 @@ function getRefundOffer(userId: number, course: { id: number }) {
 
   if (claimedSeat) return null;
 
-  // A refund is always the amount the learner actually paid.
   return { amount: purchase.amountPaid, lastDayInWindow };
 }
 

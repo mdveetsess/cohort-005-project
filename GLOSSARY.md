@@ -1,29 +1,36 @@
 # Cadence
 
-An online course platform where learners buy courses and can ask for their money back within a limited window.
+Cadence sells video courses to learners. This glossary covers the language around getting money back after a purchase.
 
 ## Language
 
+### Refunds
+
 **Refund Request**:
-A learner's request, with a reason, to get their money back for a purchased course. A team member reviews it by hand and either approves or declines it. A purchase can have at most one, and a decline is final.
-_Avoid_: Chargeback, reversal, cancellation, cancel my purchase
+A learner's ask, with their reason, to get back what they paid for a purchase. The team approves or declines it. One purchase can have several Refund Requests over time, but only one can be undecided at once.
+_Avoid_: Refund (for the ask itself), Cancellation, Reversal, Chargeback
 
-**Pending**:
-The state of a **Refund Request** that has been submitted but not yet approved or declined. The learner's access to the course is **Suspended** while it is pending.
-_Avoid_: Requested, open, waiting
+**Open Refund Request**:
+A Refund Request the team hasn't decided yet.
+_Avoid_: Pending, Requested, Awaiting review
 
-**Suspended**:
-A learner's course access is withheld while their **Refund Request** is **Pending**. It is restored if the request is declined and ends for good if it is approved.
-_Avoid_: Revoked, locked
+**Approved Refund Request**:
+A Refund Request the team has accepted. Approving it is what leads to a Refund.
+
+**Declined Refund Request**:
+A Refund Request the team has turned down. It has no Refund, and the learner may raise a new Refund Request.
 
 **Refund**:
-The money returned to a learner once a **Refund Request** is approved, always the amount the learner actually paid. A declined **Refund Request** produces no **Refund**.
-_Avoid_: Chargeback, reversal
+The money returned to a learner after their Refund Request is approved. It is always the full amount they paid. A declined Refund Request has no Refund.
+_Avoid_: Reversal, Chargeback, Cancellation
 
-**Refund Window**:
-The period after a purchase during which a learner may submit a **Refund Request**. It only gates submission, not the decision.
-_Avoid_: Cancellation period, grace period
+**Pending Refund**:
+A Refund the team has approved where the money hasn't been confirmed as sent yet.
+_Avoid_: Pending (for a Refund Request awaiting review)
 
-**Refund Eligibility**:
-Whether a learner may submit a **Refund Request**: the purchase is inside the **Refund Window** and the learner has not watched more than the allowed amount of the course. It is judged once, at submission.
-_Avoid_: Cancellation eligibility
+**Issued Refund**:
+A Refund where the money has been confirmed as sent back to the learner.
+_Avoid_: Completed, Paid out
+
+**Failed Refund**:
+A Refund where the money couldn't be sent. The Refund Request stays approved, because the decision hasn't changed.
