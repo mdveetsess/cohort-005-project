@@ -71,7 +71,8 @@ module.exports = {
         "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages.",
       severity: "error",
       from: {},
-      to: { circular: true },
+      // A type-only cycle compiles away, so it is not one.
+      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
 
     // --- Layering (optional, off by default) ----------------------------------
@@ -94,9 +95,30 @@ module.exports = {
       from: { path: "^app/routes/instructor\\.analytics\\.tsx$" },
       to: { path: ["^app/db/", "^node_modules/(drizzle-orm|better-sqlite3)/"] },
     },
+    {
+      name: "components-no-db-connection",
+      comment:
+        "Components ship to the browser, so they may not open the database connection: it pulls better-sqlite3 into the client bundle and breaks hydration. Get data through a loader instead.",
+      severity: "error",
+      from: { path: "^app/components/" },
+      to: {
+        path: ["^app/db/index\\.ts$", "^node_modules/better-sqlite3/"],
+      },
+    },
+    {
+      name: "server-code-no-components",
+      comment:
+        "Modules and app/lib hold data and logic; components depend on them, never the reverse. A type a component and a module share lives in the module.",
+      severity: "error",
+      from: { path: "^app/(modules|lib)/" },
+      to: { path: "^app/components/" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    // Type-only imports count: a server file that imports a component's type
+    // still depends on the component.
+    tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
