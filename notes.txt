@@ -23,3 +23,8 @@ example
 4. pruning the glossary
 use the grill with docs skill
 talk through the gollsary with the grill skill and see what can be removed or added, fixed code / glolssary dift and ensure they are tight
+
+5. prune ADRs
+like pruning the glossary we need to prune the ADR
+they need to be updated or marked as not reflecting the code anymore
+delete or depricate only
