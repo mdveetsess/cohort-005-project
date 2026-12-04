@@ -10,3 +10,6 @@ example
 
 /grill-with-docs several terms scattered around this repo. So the course page button is called cancel my purchase. On the confirmation email subject, it's called reversal.
   Settings page heading is pending chargeback. I want to determine what the correct single name is for this function.
+
+  3. ADRs are Architectural Decision Records
+  created from the /domain modeling
