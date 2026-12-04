@@ -22,3 +22,4 @@ example
 
 4. pruning the glossary
 use the grill with docs skill
+talk through the gollsary with the grill skill and see what can be removed or added, fixed code / glolssary dift and ensure they are tight
