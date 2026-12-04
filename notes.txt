@@ -37,3 +37,10 @@ same for renames in code based on this update
 8. handling large changes re grilling
 /wayfinder
 
+for large projects and big bits of works this will replace grill with docs to create a map, that map can then be turned into a spec
+
+4 types of tickets created, grilling, research, prototype and tasks ( manaul work)
+
+can be used with a promt or a ticket url
+
+wayfinder > to-spec > to-tickets > implament > code-review

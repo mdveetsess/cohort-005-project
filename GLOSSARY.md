@@ -78,3 +78,7 @@ _Avoid_: Teacher, Author, Creator
 **Watched**:
 Seconds of video a Learner has actually played in a course: the furthest point reached in each lesson, added up. Not lessons opened.
 _Avoid_: Viewed, Progress
+
+**Notification**:
+A persistent message in a user's in-app inbox, which they can read or leave unread. Not an email, and not a toast (transient feedback after an action).
+_Avoid_: Alert, Message, Toast
