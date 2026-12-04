@@ -11,5 +11,14 @@ example
 /grill-with-docs several terms scattered around this repo. So the course page button is called cancel my purchase. On the confirmation email subject, it's called reversal.
   Settings page heading is pending chargeback. I want to determine what the correct single name is for this function.
 
-  3. ADRs are Architectural Decision Records
-  created from the /domain modeling
+3. ADRs are Architectural Decision Records
+  created from the /domain modeling or from grill with docs skill and can be teased out from the grilling about things that are not 
+
+  That working is what ADRs are for. They're a list of all the major decisions made inside a repository or project, there to preserve history so we don't make the same mistakes again.
+
+   **Hard to reverse**: the cost of changing your mind later is meaningful
+   **Surprising without context**: a future reader will wonder "why did they do it this way?"
+   **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+
+4. pruning the glossary
+use the grill with docs skill
