@@ -1,3 +1,12 @@
 1. glossary .md to ensure language between human and model is set out
 
 2. /grill with docs
+
+uses case for this is to help go through the code and pick a name that can be added to glossary for items that have differant names but same meaing in code 
+
+you can ask it to do scenaro testing to explre options more
+
+example
+
+/grill-with-docs several terms scattered around this repo. So the course page button is called cancel my purchase. On the confirmation email subject, it's called reversal.
+  Settings page heading is pending chargeback. I want to determine what the correct single name is for this function.
