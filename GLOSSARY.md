@@ -82,3 +82,12 @@ _Avoid_: Viewed, Progress
 **Notification**:
 A persistent message in a user's in-app inbox, which they can read or leave unread. Not an email, and not a toast (transient feedback after an action).
 _Avoid_: Alert, Message, Toast
+
+
+**Admin**:
+A platform-wide staff user (the `admin` role). Decides **Refund Requests** and sees every course. Not the same as a **Team Admin**.
+_Avoid_: Administrator, Staff
+
+**Team Admin**:
+The member of a team who bought its seats and manages them. Holds the admin role within that team only, with no platform-wide powers.
+_Avoid_: Team owner, Admin (alone, which means the platform **Admin**)

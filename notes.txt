@@ -44,3 +44,7 @@ for large projects and big bits of works this will replace grill with docs to cr
 can be used with a promt or a ticket url
 
 wayfinder > to-spec > to-tickets > implament > code-review
+
+the desination for the wayfinder skill has to be called out if you want a spec to be created or handed off to spec creating skill
+
+you create a map, from the map there are tickets and for grilling you start a new clear wayfinder linking to the grill ticket
