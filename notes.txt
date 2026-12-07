@@ -98,4 +98,5 @@ cert
 
 https://res.cloudinary.com/total-typescript/image/upload/v1796656553/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/codebase-design-7c870ee3.png
 
-18. 
+18. Try to keep determanistic by turning automated review to automated checks
+you can use retro skill and tell it that you want to look at the coding standards file and prune it and create automated checked where you can
