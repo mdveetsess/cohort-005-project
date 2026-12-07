@@ -92,3 +92,5 @@ you can also point this at a single file to help refactor it
 
 17. /improve-codebase-architecture is a user-invoked skill. It surfaces architectural friction and proposes refactors that turn shallow modules into deep ones. It's been in the repo since earlier in the course,
 
+refactors should also go through the to-spec and tickets as they are token hungery
+
