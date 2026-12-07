@@ -66,3 +66,12 @@ cert - https://res.cloudinary.com/total-typescript/image/upload/v1796642386/cert
 npm run create-pr
 
 you can run this and pass it a branch or if your on the bracnh you just run it
+
+11. npm run create pr 
+
+npm run create-pr
+
+you can run this and pass it a branch or if your on the bracnh you just run it
+
+might be for this course only not needed for real dev?
+
