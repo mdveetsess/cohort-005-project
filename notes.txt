@@ -67,11 +67,5 @@ npm run create-pr
 
 you can run this and pass it a branch or if your on the bracnh you just run it
 
-11. npm run create pr 
-
-npm run create-pr
-
-you can run this and pass it a branch or if your on the bracnh you just run it
-
-might be for this course only not needed for real dev?
-
+12. /pr skill
+you can call this from the cli aby asking it to create a pr body from the diff and it will use this skill
