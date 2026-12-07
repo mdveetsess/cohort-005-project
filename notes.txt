@@ -113,3 +113,7 @@ we should error and we should provide some guidance to the agent
 on how it should split up that file. You can use a cheap calculation 
 to determine the tokens, such as bytes divided by four.
 
+19 pre commit hooks time windwos
+3 secs or so for everything as they add up each time you do these or ais do
+you can ask ais to look into this and optimise or swap out to faster runners or libs ect
+
