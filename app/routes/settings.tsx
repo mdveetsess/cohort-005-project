@@ -68,13 +68,25 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw data("User not found.", { status: 404 });
   }
 
-  const refundRequests = listRefundRequestsForBuyer(db, currentUserId);
-
-  const notificationPreferences = await tolerateNotificationFailure(
-    `Could not read preferences for user ${currentUserId}`,
-    DEFAULT_FEED_PREFERENCES,
-    async () => getFeedPreferences(await defaultNotifications(), currentUserId)
-  );
+  const openRefundRequests = db
+    .select({
+      id: refunds.id,
+      courseTitle: courses.title,
+      courseSlug: courses.slug,
+      amountPaid: purchases.amountPaid,
+      reason: refunds.reason,
+      requestedAt: refunds.requestedAt,
+    })
+    .from(refunds)
+    .innerJoin(purchases, eq(refunds.purchaseId, purchases.id))
+    .innerJoin(courses, eq(purchases.courseId, courses.id))
+    .where(
+      and(
+        eq(purchases.userId, currentUserId),
+        eq(refunds.status, RefundStatus.Open)
+      )
+    )
+    .all();
 
   return {
     user: {
@@ -84,12 +96,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       bio: currentUser.bio,
       role: currentUser.role,
     },
-    refundRequests,
-    visibleNotificationCategories: visibleNotificationCategories(
-      db,
-      currentUserId
-    ),
-    notificationPreferences,
+    openRefundRequests,
   };
 }
 
@@ -156,15 +163,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Settings({ loaderData }: Route.ComponentProps) {
-  const {
-    user,
-    refundRequests,
-    visibleNotificationCategories,
-    notificationPreferences,
-  } = loaderData;
-  const openCount = refundRequests.filter(
-    (refundRequest) => refundRequest.status === RefundStatus.Open
-  ).length;
+  const { user, openRefundRequests } = loaderData;
   const fetcher = useFetcher();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -251,38 +250,18 @@ export default function Settings({ loaderData }: Route.ComponentProps) {
         </CardContent>
       </Card>
 
-      <Card id="notifications" className="mt-8 max-w-md scroll-mt-8">
-        <CardHeader>
-          <h2 className="text-lg font-semibold">Notifications</h2>
-          <p className="text-sm text-muted-foreground">
-            Choose what reaches your Notification Feed.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {visibleNotificationCategories.map((category) => (
-            <NotificationSwitch
-              key={category}
-              category={category}
-              enabled={notificationPreferences[category]}
-            />
-          ))}
-        </CardContent>
-      </Card>
-
-      {refundRequests.length > 0 && (
+      {openRefundRequests.length > 0 && (
         <Card className="mt-8 max-w-md">
           <CardHeader>
             <h2 className="text-lg font-semibold">Refund Requests</h2>
-            {openCount > 0 && (
-              <p className="text-sm text-muted-foreground">
-                {openCount === 1
-                  ? "One Refund Request is waiting on us."
-                  : `${openCount} Refund Requests are waiting on us.`}
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground">
+              {openRefundRequests.length === 1
+                ? "One refund request is waiting on us."
+                : `${openRefundRequests.length} refund requests are waiting on us.`}
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            {refundRequests.map((refundRequest) => (
+            {openRefundRequests.map((refundRequest) => (
               <div key={refundRequest.id} className="rounded-md border p-3">
                 <div className="flex items-start justify-between gap-3">
                   <Link
@@ -291,26 +270,15 @@ export default function Settings({ loaderData }: Route.ComponentProps) {
                   >
                     {refundRequest.courseTitle}
                   </Link>
-                  <RefundStatusBadge status={refundRequest.status} />
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                    Open
+                  </span>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {formatPrice(refundRequest.amountPaid)} · raised{" "}
                   {new Date(refundRequest.requestedAt).toLocaleDateString()}
-                  {refundRequest.resolvedAt && (
-                    <>
-                      {" "}
-                      · decided{" "}
-                      {new Date(refundRequest.resolvedAt).toLocaleDateString()}
-                    </>
-                  )}
                 </p>
                 <p className="mt-2 text-sm">{refundRequest.reason}</p>
-                {refundRequest.decisionNote && (
-                  <p className="mt-2 rounded-md bg-muted p-2 text-sm">
-                    <span className="font-medium">Our note: </span>
-                    {refundRequest.decisionNote}
-                  </p>
-                )}
               </div>
             ))}
           </CardContent>

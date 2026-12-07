@@ -20,6 +20,15 @@ import { isBookmarked, toggleBookmark } from "~/lib/bookmarks.server";
 import { getNote, saveNote } from "~/lib/notes.server";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 import {
+  createComment,
+  deleteComment,
+  editComment,
+} from "~/lib/comments.server";
+import { defaultNotifications } from "~/lib/notifications.server";
+import { isBookmarked, toggleBookmark } from "~/lib/bookmarks.server";
+import { getNote, saveNote } from "~/lib/notes.server";
+import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import {
   CommentThread,
   type RenderedComment,
 } from "~/components/comment-thread";
@@ -185,27 +194,16 @@ function getModuleById(id: number) {
 }
 
 /**
- * The course named by this route's slug, through this lesson. A lesson in
- * another course, or a malformed lesson id, counts as not found.
+ * Throws 404 unless the lesson is in the course, so content access to one
+ * course can't reach a lesson in another by posting its id to this route.
  */
-function lessonRef(params: { slug: string; lessonId: string }): CourseRef {
-  return { slug: params.slug, lessonId: params.lessonId };
+function requireLessonInCourse(lessonId: number, courseId: number) {
+  const lesson = getLessonById(lessonId);
+  const mod = lesson ? getModuleById(lesson.moduleId) : undefined;
+  if (!mod || mod.courseId !== courseId) {
+    throw data("Lesson not found in this course", { status: 404 });
+  }
 }
-
-/**
- * What each action intent needs: comments, Bookmarks and Notes need view;
- * progress and quizzes need take. Moderating Discussions (deleting someone
- * else's post) additionally needs manage, checked in the delete intent.
- */
-const INTENT_CAPABILITY: Record<string, Capability | undefined> = {
-  "create-comment": "view",
-  "edit-comment": "view",
-  "delete-comment": "view",
-  "toggle-bookmark": "view",
-  "save-note": "view",
-  "mark-complete": "take",
-  "submit-quiz": "take",
-};
 
 function getUserById(id: number) {
   return db.select().from(users).where(eq(users.id, id)).get();
@@ -744,6 +742,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     : false;
   const note = currentUserId ? getNote(db, currentUserId, lessonId) : undefined;
 
+  // The Student's own Bookmark and Note on this lesson, behind the same
+  // content-access bar as the discussion. A signed-out visitor gets neither.
+  const bookmarked =
+    canViewContent && currentUserId
+      ? isBookmarked(db, currentUserId, lessonId)
+      : false;
+  const note =
+    canViewContent && currentUserId
+      ? getNote(db, currentUserId, lessonId)
+      : undefined;
+
   // Render lesson content from Markdown to HTML server-side
   const contentHtml = lesson.content
     ? await renderMarkdown(lesson.content)
@@ -932,14 +941,14 @@ export async function action({ params, request }: Route.ActionArgs) {
     }
   }
 
+  // Bookmark and Note intents re-check access here, like the comment intents
+  // above — loader guards don't protect actions.
   if (intent === "toggle-bookmark" || intent === "save-note") {
+    await requireContentAccess(request, course.id);
+    requireLessonInCourse(lessonId, course.id);
+
     if (intent === "toggle-bookmark") {
-      const bookmarked = toggleBookmark(
-        db,
-        currentUserId,
-        lessonId,
-        new Date()
-      );
+      const bookmarked = toggleBookmark(db, currentUserId, lessonId, new Date());
       return { ok: true, bookmarked };
     }
 
@@ -1172,7 +1181,7 @@ function FullLesson({
     instructorName,
     bookmarked,
     note,
-  } = data;
+  } = loaderData;
   const [autoplay, toggleAutoplay] = useAutoplay();
   const fetcher = useFetcher({ key: `mark-complete-${lesson.id}` });
   const quizFetcher = useFetcher({ key: `quiz-${lesson.id}` });
@@ -1219,7 +1228,9 @@ function FullLesson({
           {/* Lesson Title */}
           <div className="mb-2 flex items-start justify-between gap-3">
             <h1 className="text-3xl font-bold">{lesson.title}</h1>
-            {currentUserId && <BookmarkToggle bookmarked={bookmarked} />}
+            {canViewContent && currentUserId && (
+              <BookmarkToggle bookmarked={bookmarked} />
+            )}
           </div>
           <div className="mb-6 flex items-center gap-3">
             {lesson.durationMinutes && (
@@ -1258,7 +1269,7 @@ function FullLesson({
           )}
 
           {/* Note — under the video, so the Student can write while they watch */}
-          {currentUserId && <LessonNote note={note} />}
+          {canViewContent && currentUserId && <LessonNote note={note} />}
 
           {/* Lesson Content */}
           {contentHtml && (
@@ -1434,6 +1445,7 @@ function LessonNote({
 
         <fetcher.Form method="post" className="space-y-3">
           <input type="hidden" name="intent" value="save-note" />
+          {/* A Note is plain text — never passed through the Markdown renderer. */}
           <Textarea
             name="body"
             rows={6}
