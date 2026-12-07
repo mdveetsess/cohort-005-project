@@ -121,4 +121,24 @@ you can ask ais to look into this and optimise or swap out to faster runners or 
 slow but if you narrow to staged filesa
 and only changes in staged files it worth it
 
-there is a skill for this to
+there is a skill for this to /mutation-testing
+
+npm run test:mutation can run in this repo
+this is being run by https://stryker-mutator.io/
+
+these change the code and run test to see if the tests catch them
+
+they can be added the the verification checks as part of agents.md
+
+22. data sources such as
+dev server logs
+prod logs
+app frontends
+local database
+prod read only database
+issues and bug trackers
+transcripts of client calls
+
+23. /diagnosing-bugs
+this can be used via ai to help find a bug but also be called itself
+it should gather data from sources or ask for access ect
