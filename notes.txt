@@ -84,3 +84,7 @@ can be done on the last session or last x number
 cert 
 
 https://res.cloudinary.com/total-typescript/image/upload/v1796648189/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/review-5abc7b13.png
+
+16. codebase-design
+/codebase-design Take a look inside the codebase and give me a few potential candidates of shallow modules that we could either delete using the deletion test or deepen. I'm especially interested in the back end of the application because that's where the most security risk is, and I want to improve the test coverage over time.
+
