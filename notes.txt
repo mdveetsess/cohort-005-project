@@ -48,3 +48,16 @@ wayfinder > to-spec > to-tickets > implament > code-review
 the desination for the wayfinder skill has to be called out if you want a spec to be created or handed off to spec creating skill
 
 you create a map, from the map there are tickets and for grilling you start a new clear wayfinder linking to the grill ticket
+
+9. wizard
+
+/wizard can be called or sometimes ai will call it, itself to make a wizard step by step for a task that has to be done manualy by a human
+
+10. implament spec
+
+/implament-spec
+this can be given the url or spec number and then works on making it into code
+
+
+cert - https://res.cloudinary.com/total-typescript/image/upload/v1796642386/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/wayfinder-a3c38c6f.png
+
