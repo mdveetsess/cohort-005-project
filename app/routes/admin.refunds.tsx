@@ -3,10 +3,11 @@ import { useFetcher, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import type { Route } from "./+types/admin.refunds";
-import { people } from "~/modules/permissions/person.server";
+import { getCurrentUserId } from "~/lib/session";
 import { parseFormData } from "~/lib/validation";
-import { RefundStatus } from "~/db/schema";
+import { RefundStatus, UserRole, users } from "~/db/schema";
 import { db } from "~/db";
+import { eq } from "drizzle-orm";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
@@ -21,9 +22,10 @@ import {
 } from "~/lib/refunds.server";
 import { RULE_BREAK_LABELS } from "~/lib/refund-rules";
 import { sendEmail } from "~/lib/mailer.server";
-import { defaultNotifications } from "~/lib/notifications.server";
 
-const refundFilterSchema = z.nativeEnum(RefundStatus).catch(RefundStatus.Open);
+const refundFilterSchema = z
+  .nativeEnum(RefundStatus)
+  .catch(RefundStatus.Open);
 
 const adminRefundActionSchema = z.discriminatedUnion("intent", [
   z.object({
@@ -46,6 +48,31 @@ const adminRefundActionSchema = z.discriminatedUnion("intent", [
   }),
 ]);
 
+function getUserById(id: number) {
+  return db.select().from(users).where(eq(users.id, id)).get();
+}
+
+/** Only a Platform Admin decides Refund Requests. */
+async function requirePlatformAdmin(request: Request) {
+  const currentUserId = await getCurrentUserId(request);
+
+  if (!currentUserId) {
+    throw data("Select a user from the DevUI panel to review refunds.", {
+      status: 401,
+    });
+  }
+
+  const currentUser = getUserById(currentUserId);
+
+  if (!currentUser || currentUser.role !== UserRole.Admin) {
+    throw data("Only Platform Admins can review refund requests.", {
+      status: 403,
+    });
+  }
+
+  return currentUser;
+}
+
 export function meta() {
   return [
     { title: "Refund Requests — Cadence" },
@@ -54,7 +81,7 @@ export function meta() {
 }
 
 export async function loader({ request, url }: Route.LoaderArgs) {
-  await people.requirePlatformAdmin(request);
+  await requirePlatformAdmin(request);
 
   const status = refundFilterSchema.parse(url.searchParams.get("status"));
 
@@ -65,7 +92,7 @@ export async function loader({ request, url }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const platformAdmin = await people.requirePlatformAdmin(request);
+  const platformAdmin = await requirePlatformAdmin(request);
 
   const formData = await request.formData();
   const parsed = parseFormData(formData, adminRefundActionSchema);
@@ -81,21 +108,19 @@ export async function action({ request }: Route.ActionArgs) {
 
   const result =
     intent === "approve"
-      ? await approveRefundRequest(
+      ? approveRefundRequest(
           db,
           refundRequestId,
           platformAdmin.id,
           note || null,
-          new Date(),
-          await defaultNotifications()
+          new Date()
         )
-      : await declineRefundRequest(
+      : declineRefundRequest(
           db,
           refundRequestId,
           platformAdmin.id,
           note,
-          new Date(),
-          await defaultNotifications()
+          new Date()
         );
 
   if (!result.ok) {
@@ -186,7 +211,11 @@ function formatHours(seconds: number) {
   return `${(seconds / 3600).toFixed(1)}h`;
 }
 
-function Figures({ refundRequest }: { refundRequest: RefundRequestForReview }) {
+function Figures({
+  refundRequest,
+}: {
+  refundRequest: RefundRequestForReview;
+}) {
   const { figures } = refundRequest;
 
   const items =
@@ -299,7 +328,7 @@ function RefundRequestCard({
           <div className="space-y-2 border-t pt-4">
             <Textarea
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(e) => setNote(e.target.value)}
               rows={2}
               placeholder="A note to the buyer. Required to decline."
             />
@@ -360,11 +389,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           ? error.data
           : "Please select a user from the DevUI panel.";
     } else if (error.status === 403) {
-      title = "Not allowed";
+      title = "Access denied";
       message =
         typeof error.data === "string"
           ? error.data
-          : "You aren't allowed to see this page.";
+          : "You don't have permission to access this page.";
     } else {
       title = `Error ${error.status}`;
       message = typeof error.data === "string" ? error.data : error.statusText;

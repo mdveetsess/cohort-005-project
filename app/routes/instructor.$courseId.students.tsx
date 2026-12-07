@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/instructor.$courseId.students";
-import { coursePermissions } from "~/modules/permissions/course-permissions.server";
+import { getCurrentUserId } from "~/lib/session";
+import { UserRole } from "~/db/schema";
 import { isLapsed } from "~/lib/enrollments";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
@@ -37,7 +38,7 @@ function getCourseEnrolledStudents(courseId: number) {
     .all();
 }
 
-// Students who lost their Enrollment keep their progress, so they still show
+// Learners whose place was taken away keep their progress, so they still show
 // on the roster. They have no Enrollment, so their purchase date stands in.
 function getCourseLapsedStudents(courseId: number, enrolledUserIds: number[]) {
   const lessonIds = getCourseLessonIds(courseId);

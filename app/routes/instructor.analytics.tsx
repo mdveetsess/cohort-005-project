@@ -1,7 +1,7 @@
 import { Link, isRouteErrorResponse, useSearchParams } from "react-router";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import type { Route } from "./+types/instructor.analytics";
-import { people } from "~/modules/permissions/person.server";
+import { requireInstructorOrAdmin } from "~/lib/access.server";
 import {
   ANALYTICS_RANGES,
   PLATFORM_FEE_PERCENT,
@@ -64,11 +64,7 @@ export function meta() {
 }
 
 export async function loader({ request, url }: Route.LoaderArgs) {
-  const person = await people.requireInstructorOrPlatformAdmin(request);
-  const viewer = {
-    userId: person.id,
-    isAdmin: person.role === "platform-admin",
-  };
+  const viewer = await requireInstructorOrAdmin(request);
   return instructorAnalytics.get(viewer, url.searchParams, new Date());
 }
 
