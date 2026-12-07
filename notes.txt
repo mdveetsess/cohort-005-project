@@ -69,3 +69,6 @@ you can run this and pass it a branch or if your on the bracnh you just run it
 
 12. /pr skill
 you can call this from the cli aby asking it to create a pr body from the diff and it will use this skill
+
+13. /code reivew can be called with a pr url / number and be asked to fix what it finds
+this is called as part of implament but can be done manually to.
