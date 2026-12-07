@@ -94,3 +94,8 @@ you can also point this at a single file to help refactor it
 
 refactors should also go through the to-spec and tickets as they are token hungery
 
+cert 
+
+https://res.cloudinary.com/total-typescript/image/upload/v1796656553/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/codebase-design-7c870ee3.png
+
+18. 
