@@ -1,0 +1,124 @@
+1. glossary .md to ensure language between human and model is set out
+
+2. /grill with docs
+
+uses case for this is to help go through the code and pick a name that can be added to glossary for items that have differant names but same meaing in code 
+
+you can ask it to do scenaro testing to explre options more
+
+example
+
+/grill-with-docs several terms scattered around this repo. So the course page button is called cancel my purchase. On the confirmation email subject, it's called reversal.
+  Settings page heading is pending chargeback. I want to determine what the correct single name is for this function.
+
+3. ADRs are Architectural Decision Records
+  created from the /domain modeling or from grill with docs skill and can be teased out from the grilling about things that are not 
+
+  That working is what ADRs are for. They're a list of all the major decisions made inside a repository or project, there to preserve history so we don't make the same mistakes again.
+
+   **Hard to reverse**: the cost of changing your mind later is meaningful
+   **Surprising without context**: a future reader will wonder "why did they do it this way?"
+   **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+
+4. pruning the glossary
+use the grill with docs skill
+talk through the gollsary with the grill skill and see what can be removed or added, fixed code / glolssary dift and ensure they are tight
+
+5. prune ADRs
+like pruning the glossary we need to prune the ADR
+they need to be updated or marked as not reflecting the code anymore
+delete or depricate only
+
+6. glossary maps for differant bounded contexts
+
+7. updates to gollasy go in fast and before to-spec have been called if they are there so everything else can use them
+same for renames in code based on this update
+
+8. handling large changes re grilling
+/wayfinder
+
+for large projects and big bits of works this will replace grill with docs to create a map, that map can then be turned into a spec
+
+4 types of tickets created, grilling, research, prototype and tasks ( manaul work)
+
+can be used with a promt or a ticket url
+
+wayfinder > to-spec > to-tickets > implament > code-review
+
+the desination for the wayfinder skill has to be called out if you want a spec to be created or handed off to spec creating skill
+
+you create a map, from the map there are tickets and for grilling you start a new clear wayfinder linking to the grill ticket
+
+9. wizard
+
+/wizard can be called or sometimes ai will call it, itself to make a wizard step by step for a task that has to be done manualy by a human
+
+10. implament spec
+
+/implament-spec
+this can be given the url or spec number and then works on making it into code
+
+
+cert - https://res.cloudinary.com/total-typescript/image/upload/v1796642386/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/wayfinder-a3c38c6f.png
+
+11. npm run create pr 
+
+npm run create-pr
+
+you can run this and pass it a branch or if your on the bracnh you just run it
+
+12. /pr skill
+you can call this from the cli aby asking it to create a pr body from the diff and it will use this skill
+
+13. /code reivew can be called with a pr url / number and be asked to fix what it finds
+this is called as part of implament but can be done manually to.
+
+14. Human review
+it should be there to improve the automed checks and automated reviews
+so that the same comment never has to be made twice
+
+15. retro skill
+looks what what happened in the coding session and what can be improved
+can be done on the last session or last x number
+
+cert 
+
+https://res.cloudinary.com/total-typescript/image/upload/v1796648189/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/review-5abc7b13.png
+
+16. codebase-design
+/codebase-design Take a look inside the codebase and give me a few potential candidates of shallow modules that we could either delete using the deletion test or deepen. I'm especially interested in the back end of the application because that's where the most security risk is, and I want to improve the test coverage over time.
+
+you can also point this at a single file to help refactor it
+
+17. /improve-codebase-architecture is a user-invoked skill. It surfaces architectural friction and proposes refactors that turn shallow modules into deep ones. It's been in the repo since earlier in the course,
+
+refactors should also go through the to-spec and tickets as they are token hungery
+
+cert 
+
+https://res.cloudinary.com/total-typescript/image/upload/v1796656553/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/codebase-design-7c870ee3.png
+
+18. Try to keep determanistic by turning automated review to automated checks
+you can use retro skill and tell it that you want to look at the coding standards file and prune it and create automated checked where you can
+
+19. pre commit hooks are good with agents and 
+if you limit the files that are staged to 5k tokens 
+it allows agents to read them easily and keep all context in mem
+
+I want you to create a precommit hook that checks for prettier 
+like we have described in the gist. Also, in this precommit hook, 
+I want you to write a custom script that checks whether the file 
+is over five thousand tokens. If it's over five thousand tokens, 
+we should error and we should provide some guidance to the agent 
+on how it should split up that file. You can use a cheap calculation 
+to determine the tokens, such as bytes divided by four.
+
+20. pre commit hooks time windwos
+3 secs or so for everything as they add up each time you do these or ais do
+you can ask ais to look into this and optimise or swap out to faster runners or libs ect
+
+21. mutation testing
+slow but if you narrow to staged filesa
+and only changes in staged files it worth it
+
+there is a skill for this to
