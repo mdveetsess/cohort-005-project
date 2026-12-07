@@ -72,3 +72,11 @@ you can call this from the cli aby asking it to create a pr body from the diff a
 
 13. /code reivew can be called with a pr url / number and be asked to fix what it finds
 this is called as part of implament but can be done manually to.
+
+14. Human review
+it should be there to improve the automed checks and automated reviews
+so that the same comment never has to be made twice
+
+15. retro skill
+looks what what happened in the coding session and what can be improved
+can be done on the last session or last x number
