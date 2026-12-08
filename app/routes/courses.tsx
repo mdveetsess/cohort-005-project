@@ -26,10 +26,11 @@ import { AlertTriangle, BookOpen, Search } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { UserAvatar } from "~/components/user-avatar";
 import { getCurrentUserId } from "~/lib/session";
-import { formatPrice } from "~/lib/utils";
+import { cn, formatPrice } from "~/lib/utils";
 import { resolveCountry } from "~/lib/country.server";
 import { calculatePppPrice } from "~/lib/ppp";
 import { StarRating } from "~/components/star-rating";
+import { progressPercentClassName } from "~/modules/course-progress";
 
 function buildCourseQuery(
   search: string | null,
@@ -496,7 +497,14 @@ export default function CourseCatalog({ loaderData }: Route.ComponentProps) {
                       <span className="text-muted-foreground">
                         {course.completedLessons} / {course.lessonCount} lessons
                       </span>
-                      <span className="font-medium">{course.progress}%</span>
+                      <span
+                        className={cn(
+                          "font-medium",
+                          progressPercentClassName(course.progress)
+                        )}
+                      >
+                        {course.progress}%
+                      </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
