@@ -145,3 +145,12 @@ it should gather data from sources or ask for access ect
 
 24. agent browser in agent md
 runs agent-browser via a pointer to the file with setup
+
+cert
+
+https://res.cloudinary.com/total-typescript/image/upload/v1796724706/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/feedback-loops-064bd1c1.png
+
+25. Software factorys
+running on remote servers
+
+these can run on github actions as you can use as much as you like on public repos
