@@ -208,7 +208,10 @@ export function Sidebar({
                   )
                 }
               >
-                <div className="truncate text-sm font-medium">
+                <div
+                  className="line-clamp-2 text-sm font-medium"
+                  title={course.title}
+                >
                   {course.title}
                 </div>
                 <div className="mt-1 flex items-center gap-2">
