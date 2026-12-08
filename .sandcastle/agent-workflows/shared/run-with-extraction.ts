@@ -20,6 +20,9 @@ export type RunWithExtractionOptions<T> = Omit<RunOptions, "output"> & {
   readonly maxRetries?: number;
 };
 
+const COMPLETION_SIGNAL = "<promise>COMPLETE</promise>";
+const COMPLETION_INSTRUCTION = `Stop every process you started (dev servers, browser sessions), then end your final message with ${COMPLETION_SIGNAL}.`;
+
 // Two passes over one session. The first run does the work with the whole
 // toolset. The second resumes that session and asks only for the structured
 // output, so the answer is extracted from everything the first run read.
@@ -44,7 +47,14 @@ export async function runWithExtraction<T>(
     });
   }
 
-  const produce = await run(produceOptions);
+  // The signal arms Sandcastle's grace window: if a child the agent left
+  // running (a dev server, a browser daemon) keeps the process from exiting,
+  // the run still completes. Without it, only the idle timeout fires.
+  const produce = await run({
+    ...produceOptions,
+    ...appendToPrompt(produceOptions, COMPLETION_INSTRUCTION),
+    completionSignal: COMPLETION_SIGNAL,
+  });
   const sessionId = produce.iterations.at(-1)?.sessionId;
 
   if (!sessionId) {
