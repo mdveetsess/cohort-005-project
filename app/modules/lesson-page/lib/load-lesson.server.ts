@@ -1,4 +1,6 @@
 import { data } from "react-router";
+import { z } from "zod";
+import { parseParams } from "~/lib/validation";
 import {
   coursePermissions,
   type CourseRef,
@@ -31,6 +33,12 @@ export type LessonParams = { slug: string; lessonId: string };
 
 export function lessonRef(params: LessonParams): CourseRef {
   return { slug: params.slug, lessonId: params.lessonId };
+}
+
+const lessonIdSchema = z.object({ lessonId: z.coerce.number().int() });
+
+export function lessonIdOf(params: LessonParams): number {
+  return parseParams(params, lessonIdSchema).lessonId;
 }
 
 type FlatLesson = {
@@ -74,7 +82,7 @@ export async function loadLessonPage(request: Request, params: LessonParams) {
 
   const { course, person, enrolled, view, take, manage } = decisions;
   const currentUserId = person?.id ?? null;
-  const lessonId = Number(params.lessonId);
+  const lessonId = lessonIdOf(params);
 
   const courseWithDetails = getCourseWithDetails(course.id);
   const lesson = getLessonById(lessonId);

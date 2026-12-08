@@ -19,7 +19,7 @@ import { MAX_NOTE_LENGTH } from "~/lib/notes";
 import { parseFormData } from "~/lib/validation";
 import { getCommentById, markLessonComplete } from "./queries.server";
 import { computeResult } from "./quiz.server";
-import { lessonRef, type LessonParams } from "./load-lesson.server";
+import { lessonIdOf, lessonRef, type LessonParams } from "./load-lesson.server";
 
 const createCommentSchema = z.object({
   intent: z.literal("create-comment"),
@@ -98,7 +98,7 @@ export async function handleLessonAction(
     ref
   );
   const currentUserId = person.id;
-  const lessonId = Number(params.lessonId);
+  const lessonId = lessonIdOf(params);
 
   if (
     intent === "create-comment" ||
