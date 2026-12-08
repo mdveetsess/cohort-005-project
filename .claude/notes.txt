@@ -242,3 +242,16 @@ It's a reference skill holding the shared language from the last lesson: runs, r
 
 33. draw and design our town factory
 https://www.tldraw.com/p/f55y1hDczxC96pSFHiGTF copy this to a new drawing
+
+34. /improve-codebase-architecture
+
+can be added to a runner and ran every day or other time gap and help to keep codebase good
+
+35. lint rule ractchet
+
+oce per day find a failing lint rule and make a pr to fix it
+
+this is the idea that can you use the orchestrator to kick off jobs to update the linting
+
+36 slow query monitor
+again same thing, kick off a job that looks into the issue and fixes it and prs it.
