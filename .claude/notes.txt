@@ -226,3 +226,19 @@ this is an explore workflow that takes a ticket and does reporduction and enchan
 30. Factory flow
 
 Explore > approve > implement > review > merge
+
+
+cert
+
+https://res.cloudinary.com/total-typescript/image/upload/v1796741352/certificate/acc3a049-d541-4aa8-a66f-9fe0b76450c4/software-factory-part-one-c2a4063e.png
+
+31. Parts of a software factory
+Ticket trackersgit host
+runnersorchestrator
+observability platform
+
+32 - /software-factory skill
+It's a reference skill holding the shared language from the last lesson: runs, runners, ticket trackers, Git hosts, orchestrators and observability platforms.
+
+33. draw and design our town factory
+https://www.tldraw.com/p/f55y1hDczxC96pSFHiGTF copy this to a new drawing
