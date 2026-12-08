@@ -144,7 +144,6 @@
         "app/modules/instructor-analytics/lib/instructor-analytics.ts",
         "app/modules/instructor-analytics/tests/instructor-analytics.test.ts",
         "app/routes/admin.categories.tsx",
-        "app/routes/courses.$slug.lessons.$lessonId.tsx",
         "app/routes/courses.$slug.purchase.tsx",
         "app/routes/courses.$slug.tsx",
         "app/routes/courses.tsx",
@@ -163,9 +162,13 @@
     {
       "files": [
         "app/components/comment-thread.tsx",
+        "app/components/curriculum-sidebar.tsx",
         "app/components/dev-ui.tsx",
+        "app/components/full-lesson.tsx",
+        "app/components/locked-lesson.tsx",
         "app/components/monaco-markdown-editor.tsx",
         "app/components/notification-feed.tsx",
+        "app/components/quiz-section.tsx",
         "app/components/sidebar.tsx",
         "app/components/star-rating.tsx",
         "app/components/ui/chart.tsx",
@@ -177,12 +180,15 @@
         "app/lib/refunds.server.ts",
         "app/lib/seat-claims.server.ts",
         "app/modules/instructor-analytics/lib/instructor-analytics.ts",
+        "app/modules/lesson-page/lib/lesson-action.server.ts",
+        "app/modules/lesson-page/lib/load-lesson.server.ts",
+        "app/modules/lesson-page/lib/queries.server.ts",
+        "app/modules/lesson-page/lib/quiz.server.ts",
         "app/routes/admin.categories.tsx",
         "app/routes/admin.courses.tsx",
         "app/routes/admin.refunds.tsx",
         "app/routes/admin.users.tsx",
         "app/routes/courses.$slug.$moduleId.tsx",
-        "app/routes/courses.$slug.lessons.$lessonId.tsx",
         "app/routes/courses.$slug.purchase.tsx",
         "app/routes/courses.$slug.tsx",
         "app/routes/courses.$slug.welcome.tsx",
@@ -248,7 +254,8 @@
     },
     {
       "files": [
-        "app/routes/courses.$slug.lessons.$lessonId.tsx",
+        "app/modules/lesson-page/lib/lesson-action.server.ts",
+        "app/modules/lesson-page/lib/load-lesson.server.ts",
         "request-logger/render.ts"
       ],
       "rules": {

@@ -230,8 +230,8 @@ export const purchases = sqliteTable(
   (table) => [index("purchases_course_idx").on(table.courseId)]
 );
 
-export const refundRequests = sqliteTable(
-  "refund_requests",
+export const refunds = sqliteTable(
+  "refunds",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     purchaseId: integer("purchase_id")
@@ -254,8 +254,7 @@ export const refundRequests = sqliteTable(
     // on an approval. Enforced on write.
     decisionNote: text("decision_note"),
   },
-  // One refund request per purchase: a decline is final.
-  (table) => [uniqueIndex("refund_requests_purchase_idx").on(table.purchaseId)]
+  (table) => [index("refunds_purchase_idx").on(table.purchaseId)]
 );
 
 export const teams = sqliteTable("teams", {
