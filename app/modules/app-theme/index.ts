@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
   observeClassWithMutationObserver,
   readAppTheme as read,
@@ -25,9 +25,26 @@ export function watchAppTheme(
   return watch(root, onChange, observeClass);
 }
 
-/** The app's theme in a component; "light" until mounted in the browser. */
+function subscribeToDocumentTheme(onStoreChange: () => void): () => void {
+  return watchAppTheme(document.documentElement, onStoreChange);
+}
+
+function readDocumentTheme(): AppTheme {
+  return readAppTheme(document.documentElement);
+}
+
+function readServerTheme(): AppTheme {
+  return "light";
+}
+
+/**
+ * The app's theme in a component: read from the document on the first client
+ * render, so a toast fired while the page mounts is already themed.
+ */
 export function useAppTheme(): AppTheme {
-  const [theme, setTheme] = useState<AppTheme>("light");
-  useEffect(() => watchAppTheme(document.documentElement, setTheme), []);
-  return theme;
+  return useSyncExternalStore(
+    subscribeToDocumentTheme,
+    readDocumentTheme,
+    readServerTheme
+  );
 }
