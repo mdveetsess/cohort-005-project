@@ -56,9 +56,20 @@ describe("noteEditorState", () => {
       ...idle,
       draft: "xy",
       savedBody: "x",
-      error: "Nope",
+      failedSave: { draft: "xy", error: "Nope" },
     });
     expect(state.status).toEqual({ kind: "error", message: "Nope" });
+    expect(state.canSave).toBe(true);
+  });
+
+  it("drops a failed save's error once the student edits the draft", () => {
+    const state = noteEditorState({
+      ...idle,
+      draft: "xyz",
+      savedBody: "x",
+      failedSave: { draft: "xy", error: "Nope" },
+    });
+    expect(state.status).toEqual({ kind: "unsaved" });
     expect(state.canSave).toBe(true);
   });
 
@@ -82,7 +93,7 @@ describe("noteEditorState", () => {
       ...idle,
       draft,
       savedBody: null,
-      error: "old error",
+      failedSave: { draft, error: "old error" },
     });
     expect(state.tooLong).toBe(true);
     expect(state.status).toEqual({ kind: "too-long" });

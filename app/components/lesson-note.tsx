@@ -19,26 +19,26 @@ export type SavedNote = { body: string; updatedAt: string } | null;
 export function LessonNote({ note }: { note: SavedNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
+  // The draft the last save sent, so its error can be matched to it.
+  const [sentDraft, setSentDraft] = useState(draft);
+  const error = fetcher.data?.error;
   const state = noteEditorState({
     draft,
     savedBody: note?.body ?? null,
     saving: fetcher.state !== "idle",
-    error: fetcher.data?.error,
+    failedSave: error ? { draft: sentDraft, error } : undefined,
   });
 
   return (
     <Card className="mb-8">
       <CardContent>
-        <div className="mb-4 flex items-center gap-2">
-          <NotebookPen className="size-5 text-primary" />
-          <h2 className="text-xl font-semibold">Your Notes</h2>
-          <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-            <Lock className="size-3" />
-            Only you can see these
-          </span>
-        </div>
+        <NoteHeader />
 
-        <fetcher.Form method="post" className="space-y-2">
+        <fetcher.Form
+          method="post"
+          className="space-y-2"
+          onSubmit={() => setSentDraft(draft)}
+        >
           <input type="hidden" name="intent" value="save-note" />
           <Textarea
             name="body"
@@ -67,6 +67,19 @@ export function LessonNote({ note }: { note: SavedNote }) {
         </fetcher.Form>
       </CardContent>
     </Card>
+  );
+}
+
+function NoteHeader() {
+  return (
+    <div className="mb-4 flex items-center gap-2">
+      <NotebookPen className="size-5 text-primary" />
+      <h2 className="text-xl font-semibold">Your Notes</h2>
+      <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+        <Lock className="size-3" />
+        Only you can see these
+      </span>
+    </div>
   );
 }
 
