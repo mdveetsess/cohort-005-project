@@ -7,11 +7,8 @@ import {
   users,
   modules,
   lessons,
-  enrollments as enrollmentsTable,
-  lessonProgress,
   courseRatings,
   CourseStatus,
-  LessonProgressStatus,
 } from "~/db/schema";
 import { eq, like, and, or, sql, inArray } from "drizzle-orm";
 import {
@@ -30,6 +27,7 @@ import { formatPrice } from "~/lib/utils";
 import { resolveCountry } from "~/lib/country.server";
 import { calculatePppPrice } from "~/lib/ppp";
 import { StarRating } from "~/components/star-rating";
+import { catalogueEnrollments } from "~/modules/catalogue-enrollments/index.server";
 
 function buildCourseQuery(
   search: string | null,
@@ -117,123 +115,6 @@ function getAllCategories() {
   return db.select().from(categoriesTable).orderBy(categoriesTable.name).all();
 }
 
-function getUserEnrolledCourses(userId: number) {
-  return db
-    .select({
-      enrollmentId: enrollmentsTable.id,
-      courseId: enrollmentsTable.courseId,
-      enrolledAt: enrollmentsTable.enrolledAt,
-      completedAt: enrollmentsTable.completedAt,
-      courseTitle: coursesTable.title,
-      courseSlug: coursesTable.slug,
-      courseDescription: coursesTable.description,
-      coverImageUrl: coursesTable.coverImageUrl,
-    })
-    .from(enrollmentsTable)
-    .innerJoin(coursesTable, eq(enrollmentsTable.courseId, coursesTable.id))
-    .where(eq(enrollmentsTable.userId, userId))
-    .all();
-}
-
-function getCourseLessonIds(courseId: number): number[] {
-  const courseModules = db
-    .select({ id: modules.id })
-    .from(modules)
-    .where(eq(modules.courseId, courseId))
-    .all();
-
-  if (courseModules.length === 0) return [];
-
-  const courseLessons = db
-    .select({ id: lessons.id })
-    .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id))))
-    .all();
-
-  return courseLessons.map((l) => l.id);
-}
-
-function calculateProgress(
-  userId: number,
-  courseId: number,
-  weightByDuration: boolean
-) {
-  const lessonIds = getCourseLessonIds(courseId);
-
-  if (lessonIds.length === 0) return 0;
-
-  if (weightByDuration) {
-    const courseLessons = db
-      .select({
-        id: lessons.id,
-        durationMinutes: lessons.durationMinutes,
-      })
-      .from(lessons)
-      .where(or(...lessonIds.map((id) => eq(lessons.id, id))))
-      .all();
-
-    const totalDuration = courseLessons.reduce(
-      (sum, l) => sum + (l.durationMinutes ?? 1),
-      0
-    );
-
-    if (totalDuration === 0) return 0;
-
-    const completed = db
-      .select()
-      .from(lessonProgress)
-      .where(
-        and(
-          eq(lessonProgress.userId, userId),
-          eq(lessonProgress.status, LessonProgressStatus.Completed),
-          or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))
-        )
-      )
-      .all();
-
-    const completedIds = new Set(completed.map((p) => p.lessonId));
-
-    const completedDuration = courseLessons
-      .filter((l) => completedIds.has(l.id))
-      .reduce((sum, l) => sum + (l.durationMinutes ?? 1), 0);
-
-    return Math.round((completedDuration / totalDuration) * 100);
-  }
-
-  const completedCount = db
-    .select({ count: sql<number>`count(*)` })
-    .from(lessonProgress)
-    .where(
-      and(
-        eq(lessonProgress.userId, userId),
-        eq(lessonProgress.status, LessonProgressStatus.Completed),
-        or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))
-      )
-    )
-    .get();
-
-  return Math.round(((completedCount?.count ?? 0) / lessonIds.length) * 100);
-}
-
-function getCompletedLessonCount(userId: number, courseId: number) {
-  const lessonIds = getCourseLessonIds(courseId);
-  if (lessonIds.length === 0) return 0;
-
-  const result = db
-    .select({ count: sql<number>`count(*)` })
-    .from(lessonProgress)
-    .where(
-      and(
-        eq(lessonProgress.userId, userId),
-        eq(lessonProgress.status, LessonProgressStatus.Completed),
-        or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))
-      )
-    )
-    .get();
-
-  return result?.count ?? 0;
-}
-
 type CourseRatingSummary = {
   average: number | null;
   count: number;
@@ -298,28 +179,12 @@ export async function loader({ request, url }: Route.LoaderArgs) {
   const currentUserId = await getCurrentUserId(request);
   const country = await resolveCountry(request);
 
-  // Build a map of courseId -> progress for enrolled courses
-  const progressMap = new Map<
-    number,
-    { progress: number; completedLessons: number }
-  >();
-  if (currentUserId) {
-    const enrollments = getUserEnrolledCourses(currentUserId);
-    for (const enrollment of enrollments) {
-      progressMap.set(enrollment.courseId, {
-        progress: calculateProgress(currentUserId, enrollment.courseId, false),
-        completedLessons: getCompletedLessonCount(
-          currentUserId,
-          enrollment.courseId
-        ),
-      });
-    }
-  }
+  const enrollmentMarkFor = catalogueEnrollments.marksFor(currentUserId);
 
   const ratingSummaries = getCourseRatingSummaries(courses.map((c) => c.id));
 
   const coursesWithLessonCount = courses.map((course) => {
-    const userProgress = progressMap.get(course.id);
+    const enrollment = enrollmentMarkFor(course.id);
     const pppPrice = course.pppEnabled
       ? calculatePppPrice(course.price, country)
       : course.price;
@@ -327,8 +192,9 @@ export async function loader({ request, url }: Route.LoaderArgs) {
     return {
       ...course,
       lessonCount: getLessonCountForCourse(course.id),
-      progress: userProgress?.progress ?? null,
-      completedLessons: userProgress?.completedLessons ?? null,
+      isEnrolled: enrollment.isEnrolled,
+      progress: enrollment.progress,
+      completedLessons: enrollment.completedLessons,
       pppPrice,
       ratingAverage: rating?.average ?? null,
       ratingCount: rating?.count ?? 0,
@@ -475,6 +341,11 @@ export default function CourseCatalog({ loaderData }: Route.ComponentProps) {
                           Your Course
                         </span>
                       )}
+                    {course.isEnrolled && (
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                        Enrolled
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-lg font-semibold leading-tight group-hover:text-primary">
                     {course.title}
