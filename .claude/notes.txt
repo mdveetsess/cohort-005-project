@@ -222,3 +222,7 @@ this is an explore workflow that takes a ticket and does reporduction and enchan
 
 
 29. agent explore can be kicked off for multiup tickets at once
+
+30. Factory flow
+
+Explore > approve > implement > review > merge
