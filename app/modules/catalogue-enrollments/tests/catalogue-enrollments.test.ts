@@ -30,8 +30,18 @@ beforeEach(() => {
         .returning()
         .get().id
   );
-  firstLessonId = lessonIds[0] ?? 0;
+  const [first] = lessonIds;
+  if (first === undefined) throw new Error("no lessons seeded");
+  firstLessonId = first;
 });
+
+function addCourse(slug: string) {
+  return db
+    .insert(schema.courses)
+    .values({ ...course, id: undefined, slug, title: slug })
+    .returning()
+    .get();
+}
 
 function enrol(userId: number, courseId: number) {
   const result = enrollStudentInTransaction(db, userId, courseId, NOW);
@@ -100,11 +110,7 @@ describe("catalogueEnrollments.marksFor", () => {
   });
 
   it("marks only the courses the Student is enrolled on", () => {
-    const second = db
-      .insert(schema.courses)
-      .values({ ...course, id: undefined, slug: "second", title: "Second" })
-      .returning()
-      .get();
+    const second = addCourse("second");
     enrol(student.id, second.id);
 
     const markOf = createCatalogueEnrollments(db).marksFor(student.id);
@@ -113,11 +119,7 @@ describe("catalogueEnrollments.marksFor", () => {
   });
 
   it("marks an enrolled course with no lessons at zero progress", () => {
-    const empty = db
-      .insert(schema.courses)
-      .values({ ...course, id: undefined, slug: "empty", title: "Empty" })
-      .returning()
-      .get();
+    const empty = addCourse("empty");
     enrol(student.id, empty.id);
 
     expect(markFor(student.id, empty.id)).toEqual({
@@ -128,11 +130,7 @@ describe("catalogueEnrollments.marksFor", () => {
   });
 
   it("does not count progress on another course's lessons", () => {
-    const second = db
-      .insert(schema.courses)
-      .values({ ...course, id: undefined, slug: "second", title: "Second" })
-      .returning()
-      .get();
+    const second = addCourse("second");
     const secondModule = db
       .insert(schema.modules)
       .values({ courseId: second.id, title: "Intro", position: 1 })
@@ -159,11 +157,7 @@ describe("catalogueEnrollments.marksFor", () => {
   });
 
   it("keeps a lessonless course at zero when the Student has progress elsewhere", () => {
-    const empty = db
-      .insert(schema.courses)
-      .values({ ...course, id: undefined, slug: "empty", title: "Empty" })
-      .returning()
-      .get();
+    const empty = addCourse("empty");
     enrol(student.id, course.id);
     enrol(student.id, empty.id);
     complete(student.id, firstLessonId);
