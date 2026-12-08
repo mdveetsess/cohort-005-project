@@ -142,3 +142,6 @@ transcripts of client calls
 23. /diagnosing-bugs
 this can be used via ai to help find a bug but also be called itself
 it should gather data from sources or ask for access ect
+
+24. agent browser in agent md
+runs agent-browser via a pointer to the file with setup
