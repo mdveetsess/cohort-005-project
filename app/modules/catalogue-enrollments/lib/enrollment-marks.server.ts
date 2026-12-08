@@ -1,11 +1,10 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "~/db/schema";
 import {
-  courses as coursesTable,
   modules,
   lessons,
-  enrollments as enrollmentsTable,
+  enrollments,
   lessonProgress,
   LessonProgressStatus,
 } from "~/db/schema";
@@ -31,93 +30,71 @@ export function getEnrollmentMarks(
 ): (courseId: number) => EnrollmentMark {
   const marks = new Map<number, EnrollmentMark>();
   if (userId) {
-    const enrollments = getUserEnrolledCourses(db, userId);
-    for (const enrollment of enrollments) {
-      marks.set(enrollment.courseId, {
+    const courseIds = getEnrolledCourseIds(db, userId);
+    const lessonCounts = countLessonsByCourse(db, courseIds);
+    const completedCounts = countCompletedLessonsByCourse(
+      db,
+      userId,
+      courseIds
+    );
+    for (const courseId of courseIds) {
+      const lessonCount = lessonCounts.get(courseId) ?? 0;
+      const completedLessons =
+        lessonCount === 0 ? 0 : (completedCounts.get(courseId) ?? 0);
+      marks.set(courseId, {
         isEnrolled: true,
-        progress: calculateProgress(db, userId, enrollment.courseId),
-        completedLessons: getCompletedLessonCount(
-          db,
-          userId,
-          enrollment.courseId
-        ),
+        progress: percentOf(completedLessons, lessonCount),
+        completedLessons,
       });
     }
   }
   return (courseId) => marks.get(courseId) ?? NOT_ENROLLED;
 }
 
-function getUserEnrolledCourses(db: Db, userId: number) {
+function percentOf(part: number, whole: number) {
+  return whole === 0 ? 0 : Math.round((part / whole) * 100);
+}
+
+function getEnrolledCourseIds(db: Db, userId: number): number[] {
   return db
-    .select({
-      enrollmentId: enrollmentsTable.id,
-      courseId: enrollmentsTable.courseId,
-      enrolledAt: enrollmentsTable.enrolledAt,
-      completedAt: enrollmentsTable.completedAt,
-      courseTitle: coursesTable.title,
-      courseSlug: coursesTable.slug,
-      courseDescription: coursesTable.description,
-      coverImageUrl: coursesTable.coverImageUrl,
-    })
-    .from(enrollmentsTable)
-    .innerJoin(coursesTable, eq(enrollmentsTable.courseId, coursesTable.id))
-    .where(eq(enrollmentsTable.userId, userId))
-    .all();
+    .select({ courseId: enrollments.courseId })
+    .from(enrollments)
+    .where(eq(enrollments.userId, userId))
+    .all()
+    .map((row) => row.courseId);
 }
 
-function getCourseLessonIds(db: Db, courseId: number): number[] {
-  const courseModules = db
-    .select({ id: modules.id })
-    .from(modules)
-    .where(eq(modules.courseId, courseId))
-    .all();
-
-  if (courseModules.length === 0) return [];
-
-  const courseLessons = db
-    .select({ id: lessons.id })
+function countLessonsByCourse(db: Db, courseIds: number[]) {
+  if (courseIds.length === 0) return new Map<number, number>();
+  const rows = db
+    .select({ courseId: modules.courseId, count: sql<number>`count(*)` })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id))))
+    .innerJoin(modules, eq(lessons.moduleId, modules.id))
+    .where(inArray(modules.courseId, courseIds))
+    .groupBy(modules.courseId)
     .all();
-
-  return courseLessons.map((l) => l.id);
+  return new Map(rows.map((row) => [row.courseId, row.count]));
 }
 
-function calculateProgress(db: Db, userId: number, courseId: number) {
-  const lessonIds = getCourseLessonIds(db, courseId);
-
-  if (lessonIds.length === 0) return 0;
-
-  const completedCount = db
-    .select({ count: sql<number>`count(*)` })
+function countCompletedLessonsByCourse(
+  db: Db,
+  userId: number,
+  courseIds: number[]
+) {
+  if (courseIds.length === 0) return new Map<number, number>();
+  const rows = db
+    .select({ courseId: modules.courseId, count: sql<number>`count(*)` })
     .from(lessonProgress)
+    .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
+    .innerJoin(modules, eq(lessons.moduleId, modules.id))
     .where(
       and(
         eq(lessonProgress.userId, userId),
         eq(lessonProgress.status, LessonProgressStatus.Completed),
-        or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))
+        inArray(modules.courseId, courseIds)
       )
     )
-    .get();
-
-  return Math.round(((completedCount?.count ?? 0) / lessonIds.length) * 100);
-}
-
-function getCompletedLessonCount(db: Db, userId: number, courseId: number) {
-  const lessonIds = getCourseLessonIds(db, courseId);
-  if (lessonIds.length === 0) return 0;
-
-  const result = db
-    .select({ count: sql<number>`count(*)` })
-    .from(lessonProgress)
-    .where(
-      and(
-        eq(lessonProgress.userId, userId),
-        eq(lessonProgress.status, LessonProgressStatus.Completed),
-        or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))
-      )
-    )
-    .get();
-
-  return result?.count ?? 0;
+    .groupBy(modules.courseId)
+    .all();
+  return new Map(rows.map((row) => [row.courseId, row.count]));
 }
