@@ -180,3 +180,42 @@ Token genarated in cli
 Add to repo
 
 like the other with CLAUDE_CODE_OAUTH_TOKEN
+
+26. security on issues
+the runs are trigged via lables
+so we need to ensure only people are able to lable issues
+
+people with triage role or above can lable
+
+restric the settings > issues > collaborators only 
+same for pull requests
+
+then we can setup the lables
+
+gh label create "agent:implement" --color 1D76DB --description "Hand this issue to the implementer agent" --force
+gh label create "agent:review" --color 0052CC --description "Ask the review workflow to read this pull request" --force
+gh label create "agent:explore" --color 7057FF --description "The factory explores this ticket" --force
+gh label create "agent:implement-spec" --color 3E4B9E --description "Work this spec through the implement-spec queue" --force
+gh label create "agent:in-progress" --color FBCA04 --description "An agent is working on this right now" --force
+gh label create "agent:queued" --color FEF2C0 --description "Waiting for the implement-spec chain" --force
+gh label create "agent:blocked" --color B60205 --description "An agent run failed here. Its comment says how to retry" --force
+gh label create "needs-a-human" --color FF69B4 --description "The factory stopped here" --force
+
+
+Blue and purple	Triggers you add to start a workflow	agent:implement, agent:review, agent:explore, agent:implement-spec
+Amber	Status	agent:in-progress, agent:queued
+Red	A run failed	agent:blocked
+Pink	The factory stopped for a decision	needs-a-human
+
+
+Test this by running dev server and submiting an feedback which will create a new issue
+
+
+go to issue and add agent implament lable
+
+27. retro skill on remote runs!!
+so padd in urls for the actions that run and ask it to review and anything you want to look at
+
+28. explore phase
+
+this is an explore workflow that takes a ticket and does reporduction and enchances a ticket
