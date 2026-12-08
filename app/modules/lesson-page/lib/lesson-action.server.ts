@@ -44,6 +44,18 @@ const saveNoteSchema = z.object({
     ),
 });
 
+// Answers arrive as fields named "question-{questionId}" whose value is the
+// chosen option id.
+const submitQuizSchema = z.object({
+  quizId: z.coerce.number().int().positive(),
+  answers: z.array(
+    z.object({
+      questionId: z.coerce.number().int().positive(),
+      optionId: z.coerce.number().int().positive(),
+    })
+  ),
+});
+
 const deleteCommentSchema = z.object({
   intent: z.literal("delete-comment"),
   commentId: z.coerce.number().int(),
@@ -198,10 +210,19 @@ export async function handleLessonAction(
   }
 
   if (intent === "submit-quiz") {
-    const quizId = Number(formData.get("quizId"));
-    if (isNaN(quizId)) {
-      throw data("Invalid quiz ID", { status: 400 });
+    const parsedQuiz = submitQuizSchema.safeParse({
+      quizId: formData.get("quizId"),
+      answers: [...formData.entries()]
+        .filter(([key]) => key.startsWith("question-"))
+        .map(([key, value]) => ({
+          questionId: key.slice("question-".length),
+          optionId: value,
+        })),
+    });
+    if (!parsedQuiz.success) {
+      throw data("Invalid quiz submission", { status: 400 });
     }
+    const { quizId, answers } = parsedQuiz.data;
     // Scope the quiz to this lesson so a quiz elsewhere can't be reached by
     // posting its id to this route.
     const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();
@@ -209,17 +230,9 @@ export async function handleLessonAction(
       throw data("Quiz not found", { status: 404 });
     }
 
-    // Collect answers: form fields named "question-{questionId}" with value = optionId
-    const selectedAnswers: Record<number, number> = {};
-    for (const [key, value] of formData.entries()) {
-      if (key.startsWith("question-")) {
-        const questionId = Number(key.replace("question-", ""));
-        const optionId = Number(value);
-        if (!isNaN(questionId) && !isNaN(optionId)) {
-          selectedAnswers[questionId] = optionId;
-        }
-      }
-    }
+    const selectedAnswers: Record<number, number> = Object.fromEntries(
+      answers.map((answer) => [answer.questionId, answer.optionId])
+    );
 
     const result = computeResult(currentUserId, quizId, selectedAnswers);
     if (!result) {
