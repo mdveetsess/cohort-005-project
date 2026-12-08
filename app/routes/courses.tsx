@@ -184,7 +184,7 @@ export async function loader({ request, url }: Route.LoaderArgs) {
   const ratingSummaries = getCourseRatingSummaries(courses.map((c) => c.id));
 
   const coursesWithLessonCount = courses.map((course) => {
-    const enrollment = enrollmentMarkFor(course.id);
+    const mark = enrollmentMarkFor(course.id);
     const pppPrice = course.pppEnabled
       ? calculatePppPrice(course.price, country)
       : course.price;
@@ -192,9 +192,9 @@ export async function loader({ request, url }: Route.LoaderArgs) {
     return {
       ...course,
       lessonCount: getLessonCountForCourse(course.id),
-      isEnrolled: enrollment.isEnrolled,
-      progress: enrollment.progress,
-      completedLessons: enrollment.completedLessons,
+      isEnrolled: mark.isEnrolled,
+      progress: mark.progress,
+      completedLessons: mark.completedLessons,
       pppPrice,
       ratingAverage: rating?.average ?? null,
       ratingCount: rating?.count ?? 0,
