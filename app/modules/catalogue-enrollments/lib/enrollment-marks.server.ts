@@ -39,8 +39,7 @@ export function getEnrollmentMarks(
     );
     for (const courseId of courseIds) {
       const lessonCount = lessonCounts.get(courseId) ?? 0;
-      const completedLessons =
-        lessonCount === 0 ? 0 : (completedCounts.get(courseId) ?? 0);
+      const completedLessons = completedCounts.get(courseId) ?? 0;
       marks.set(courseId, {
         isEnrolled: true,
         progress: percentOf(completedLessons, lessonCount),
@@ -65,7 +64,6 @@ function getEnrolledCourseIds(db: Db, userId: number): number[] {
 }
 
 function countLessonsByCourse(db: Db, courseIds: number[]) {
-  if (courseIds.length === 0) return new Map<number, number>();
   const rows = db
     .select({ courseId: modules.courseId, count: sql<number>`count(*)` })
     .from(lessons)
@@ -81,7 +79,6 @@ function countCompletedLessonsByCourse(
   userId: number,
   courseIds: number[]
 ) {
-  if (courseIds.length === 0) return new Map<number, number>();
   const rows = db
     .select({ courseId: modules.courseId, count: sql<number>`count(*)` })
     .from(lessonProgress)
