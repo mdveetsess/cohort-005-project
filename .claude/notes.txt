@@ -154,3 +154,29 @@ https://res.cloudinary.com/total-typescript/image/upload/v1796724706/certificate
 running on remote servers
 
 these can run on github actions as you can use as much as you like on public repos
+
+in order for an action to trigger andother action
+github > profile icon > settings > personal access toklen > fine grainged tokens > Gen new
+setup token on repo and timeframe
+add permissions 
+actions - read and write
+issues - read and write
+pull requests - read and write
+contents - read and write
+workflows - read and write
+
+project settings > secrets and vars > actions
+new repo secrates and add FACTORY_PAT + the craeted PAT
+
+
+Getting the AI token from claude
+
+claude setup-token
+
+Sign in
+
+Token genarated in cli
+
+Add to repo
+
+like the other with CLAUDE_CODE_OAUTH_TOKEN
